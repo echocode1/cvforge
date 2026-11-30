@@ -27,7 +27,7 @@ const anyText = (...values: string[]) => values.some(Boolean);
 const nextId = (prefix: string, list?: unknown[]) => `${prefix}${(list?.length ?? 0) + 1}`;
 
 /**
- * Turns whatever the model returned into a valid CvData. Nothing from the model is trusted:
+ * Turns whatever the extractor returned into a valid CvData. Nothing from the document is trusted:
  * every field is coerced to a trimmed, length-limited string and empty entries are dropped.
  */
 export function normalizeCvData(raw: unknown): CvData {

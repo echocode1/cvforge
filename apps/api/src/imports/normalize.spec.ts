@@ -60,7 +60,7 @@ describe('normalizeCvData', () => {
     expect(data.certifications).toEqual([]);
   });
 
-  it('does not trust the model: wrong types, huge text and empty entries are cleaned up', () => {
+  it('cleans wrong types, huge text and empty entries from extracted details', () => {
     const data = normalizeCvData({
       basics: { name: 42, email: { a: 1 }, summary: 'x'.repeat(5000) },
       work: [
