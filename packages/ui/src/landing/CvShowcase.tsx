@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import ToggleButton from '@mui/material/ToggleButton';
@@ -36,6 +36,19 @@ export function CvShowcase({
 
   const current = templates[index] ?? templates[0] ?? 'minimal';
 
+  // Keeps the active tab centred in the strip as templates change, without moving the page.
+  const stripRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = stripRef.current;
+    const active = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!strip || !active) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    strip.scrollTo({
+      left: active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2,
+      behavior: reduced ? 'auto' : 'smooth',
+    });
+  }, [current]);
+
   return (
     <Box sx={{ display: 'grid', justifyItems: 'center', gap: 2 }}>
       <motion.div
@@ -69,7 +82,14 @@ export function CvShowcase({
       </motion.div>
 
       <Box
-        sx={{ maxWidth: '100%', overflowX: 'auto', borderRadius: '10px', scrollbarWidth: 'thin' }}
+        ref={stripRef}
+        sx={{
+          maxWidth: '100%',
+          overflowX: 'auto',
+          borderRadius: '10px',
+          scrollbarWidth: 'none',
+          '&::-webkit-scrollbar': { display: 'none' },
+        }}
       >
         <ToggleButtonGroup
           exclusive

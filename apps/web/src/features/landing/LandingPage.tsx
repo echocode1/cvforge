@@ -20,6 +20,7 @@ import {
   CvShowcase,
   FaqList,
   FeatureCard,
+  Marquee,
   Reveal,
   RevealGroup,
   RevealItem,
@@ -239,20 +240,13 @@ export function LandingPage() {
             title="Ten templates, one set of data"
             subtitle="Write once and try each look, from Europass to plain ATS."
           />
-          <RevealGroup
-            stagger={0.14}
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
-              gap: 2,
-            }}
-          >
+          <Marquee label="CV templates" speed={34} gap={16}>
             {TEMPLATES.map((t) => (
-              <RevealItem key={t.id}>
+              <Box key={t.id} sx={{ display: 'flex', width: { xs: 232, sm: 268 }, flexShrink: 0 }}>
                 <TemplateCard data={sampleCvData} templateId={t.id} description={t.description} />
-              </RevealItem>
+              </Box>
             ))}
-          </RevealGroup>
+          </Marquee>
         </Section>
 
         {/* FAQ */}

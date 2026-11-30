@@ -13,6 +13,7 @@ export * from './landing/SiteHeader';
 export * from './landing/SiteFooter';
 export * from './landing/FeatureCard';
 export * from './landing/CvShowcase';
+export * from './landing/Marquee';
 export * from './landing/FaqList';
 export * from './shell/AppShell';
 export * from './dashboard/CvCard';
