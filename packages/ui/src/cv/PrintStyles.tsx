@@ -13,6 +13,12 @@ export function PrintStyles() {
         '@page': { size: 'A4', margin: 0 },
         '@media print': {
           'html, body': { background: '#fff !important' },
+          // Chrome otherwise omits CSS backgrounds in Save as PDF unless the user
+          // enables “Background graphics”. Preserve template colors by default.
+          '.cv-print-area, .cv-print-area *': {
+            '-webkit-print-color-adjust': 'exact !important',
+            'print-color-adjust': 'exact !important',
+          },
           '.no-print': { display: 'none !important' },
           '.app-shell-root': { display: 'block !important' },
           '.app-shell-main': { padding: '0 !important' },
