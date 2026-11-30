@@ -22,7 +22,12 @@ const NAV_ITEMS: ShellNavItem[] = [
     icon: <LayoutTemplate size={18} />,
     match: [ROUTES.templates],
   },
-  { label: 'Upload CV', href: '#', icon: <Upload size={18} />, disabled: true, badge: 'Soon' },
+  {
+    label: 'Upload CV',
+    href: ROUTES.upload,
+    icon: <Upload size={18} />,
+    match: [ROUTES.upload],
+  },
   {
     label: 'Settings',
     href: ROUTES.settings,
@@ -34,6 +39,7 @@ const NAV_ITEMS: ShellNavItem[] = [
 function titleFor(pathname: string) {
   if (pathname.startsWith('/cvs/')) return 'Editor';
   if (pathname.startsWith(ROUTES.templates)) return 'Templates';
+  if (pathname.startsWith(ROUTES.upload)) return 'Upload CV';
   if (pathname.startsWith(ROUTES.settings)) return 'Settings';
   return 'My CVs';
 }

@@ -23,7 +23,8 @@ export interface TemplateChoiceCardProps {
   /** Lock the buttons while another card is busy. */
   disabled?: boolean;
   onUse: () => void;
-  onTrySample: () => void;
+  /** Leave out to hide "Try with sample" (for example when the preview already shows the user's own details). */
+  onTrySample?: () => void;
 }
 
 /** One template on the Templates page: live preview, short description, and two ways to start. */
@@ -100,15 +101,17 @@ export function TemplateChoiceCard({
           >
             {busy ? 'Creating…' : 'Use this template'}
           </Button>
-          <Button
-            variant="outlined"
-            size="small"
-            disabled={locked}
-            onClick={onTrySample}
-            aria-label={`Try the ${name} template with sample content`}
-          >
-            Try with sample
-          </Button>
+          {onTrySample && (
+            <Button
+              variant="outlined"
+              size="small"
+              disabled={locked}
+              onClick={onTrySample}
+              aria-label={`Try the ${name} template with sample content`}
+            >
+              Try with sample
+            </Button>
+          )}
         </Box>
       </Box>
     </Card>

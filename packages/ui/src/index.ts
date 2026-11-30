@@ -25,3 +25,4 @@ export * from './dashboard/CvCardSkeleton';
 export * from './dashboard/TemplateChoiceCard';
 export * from './shell/AppShellSkeleton';
 export * from './components/SettingsSection';
+export * from './components/FileDropzone';
