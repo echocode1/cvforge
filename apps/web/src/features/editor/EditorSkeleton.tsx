@@ -21,7 +21,7 @@ export function EditorSkeleton() {
           animation="wave"
           sx={{ flex: '1 1 220px', maxWidth: 360 }}
         />
-        <Skeleton variant="rounded" width={210} height={34} animation="wave" />
+        <Skeleton variant="rounded" width={170} height={40} animation="wave" />
         <Skeleton variant="text" width={120} animation="wave" sx={{ ml: 'auto' }} />
         <Skeleton variant="rounded" width={132} height={36} animation="wave" />
       </Box>

@@ -8,14 +8,21 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import { useUpdateCv } from '@cvforge/api-client';
-import { TEMPLATE_IDS, type Cv, type CvData, type TemplateId } from '@cvforge/types';
-import { CvDocument, PrintStyles, TEMPLATE_LABELS } from '@cvforge/ui';
+import type { Cv, CvData, TemplateId } from '@cvforge/types';
+import { CvDocument, PrintStyles } from '@cvforge/ui';
 import { Field } from './fields';
-import { BasicsSection, EducationSection, SkillsSection, WorkSection } from './sections';
+import {
+  BasicsSection,
+  CertificationsSection,
+  EducationSection,
+  LanguagesSection,
+  ProjectsSection,
+  SkillsSection,
+  WorkSection,
+} from './sections';
+import { TemplatePicker } from './TemplatePicker';
 
 type SaveStatus = 'saved' | 'unsaved' | 'saving' | 'error';
 
@@ -64,37 +71,36 @@ export function CvEditor({ cv }: { cv: Cv }) {
     return () => clearTimeout(timer);
   }, [title, templateId, data]);
 
-  const edit = <T,>(setter: (value: T) => void) => (value: T) => {
-    dirty.current = true;
-    setter(value);
-  };
-  const patchData = <K extends keyof CvData>(key: K) => edit((value: CvData[K]) => setData((prev) => ({ ...prev, [key]: value })));
+  const edit =
+    <T,>(setter: (value: T) => void) =>
+    (value: T) => {
+      dirty.current = true;
+      setter(value);
+    };
+  const patchData = <K extends keyof CvData>(key: K) =>
+    edit((value: CvData[K]) => setData((prev) => ({ ...prev, [key]: value })));
 
   return (
     <Box className="cv-editor-root" sx={{ display: 'grid', gap: 2 }}>
       <PrintStyles />
 
-      <Box className="no-print" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
+      <Box
+        className="no-print"
+        sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}
+      >
         <Button component={Link} href="/dashboard">
           All CVs
         </Button>
         <Box sx={{ flex: '1 1 220px', maxWidth: 360 }}>
           <Field label="CV name" value={title} onChange={(e) => edit(setTitle)(e.target.value)} />
         </Box>
-        <ToggleButtonGroup
-          exclusive
-          size="small"
-          value={templateId}
-          aria-label="Template"
-          onChange={(_, next: TemplateId | null) => next && edit(setTemplateId)(next)}
+        <TemplatePicker value={templateId} onChange={edit(setTemplateId)} />
+        <Typography
+          variant="body2"
+          color={status === 'error' ? 'error' : 'text.secondary'}
+          role="status"
+          sx={{ ml: 'auto' }}
         >
-          {TEMPLATE_IDS.map((id) => (
-            <ToggleButton key={id} value={id}>
-              {TEMPLATE_LABELS[id]}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        <Typography variant="body2" color={status === 'error' ? 'error' : 'text.secondary'} role="status" sx={{ ml: 'auto' }}>
           {STATUS_TEXT[status]}
         </Typography>
         <Button variant="contained" onClick={() => window.print()}>
@@ -104,7 +110,12 @@ export function CvEditor({ cv }: { cv: Cv }) {
 
       <Box
         className="cv-editor-grid"
-        sx={{ display: 'grid', gap: 3, alignItems: 'start', gridTemplateColumns: { xs: '1fr', lg: 'minmax(340px, 400px) minmax(0, 1fr)' } }}
+        sx={{
+          display: 'grid',
+          gap: 3,
+          alignItems: 'start',
+          gridTemplateColumns: { xs: '1fr', lg: 'minmax(340px, 400px) minmax(0, 1fr)' },
+        }}
       >
         <Box className="no-print">
           <Section title="Basics" defaultExpanded>
@@ -119,13 +130,37 @@ export function CvEditor({ cv }: { cv: Cv }) {
           <Section title="Skills">
             <SkillsSection value={data.skills} onChange={patchData('skills')} />
           </Section>
+          <Section title="Projects">
+            <ProjectsSection value={data.projects ?? []} onChange={patchData('projects')} />
+          </Section>
+          <Section title="Certifications">
+            <CertificationsSection
+              value={data.certifications ?? []}
+              onChange={patchData('certifications')}
+            />
+          </Section>
+          <Section title="Languages">
+            <LanguagesSection value={data.languages ?? []} onChange={patchData('languages')} />
+          </Section>
         </Box>
 
         <Box
           className="cv-preview-col"
-          sx={{ position: { lg: 'sticky' }, top: 72, overflow: 'auto', bgcolor: 'action.hover', borderRadius: 2, p: 2, display: 'flex', justifyContent: 'center' }}
+          sx={{
+            position: { lg: 'sticky' },
+            top: 72,
+            overflow: 'auto',
+            bgcolor: 'action.hover',
+            borderRadius: 2,
+            p: 2,
+            display: 'flex',
+            justifyContent: 'center',
+          }}
         >
-          <Box className="cv-preview-scale" sx={{ zoom: PREVIEW_ZOOM, flexShrink: 0, boxShadow: 3 }}>
+          <Box
+            className="cv-preview-scale"
+            sx={{ zoom: PREVIEW_ZOOM, flexShrink: 0, boxShadow: 3 }}
+          >
             <CvDocument data={data} templateId={templateId} />
           </Box>
         </Box>
@@ -134,7 +169,15 @@ export function CvEditor({ cv }: { cv: Cv }) {
   );
 }
 
-function Section({ title, children, defaultExpanded = false }: { title: string; children: React.ReactNode; defaultExpanded?: boolean }) {
+function Section({
+  title,
+  children,
+  defaultExpanded = false,
+}: {
+  title: string;
+  children: React.ReactNode;
+  defaultExpanded?: boolean;
+}) {
   return (
     <Accordion defaultExpanded={defaultExpanded} disableGutters variant="outlined">
       <AccordionSummary>

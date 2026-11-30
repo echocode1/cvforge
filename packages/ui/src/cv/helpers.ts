@@ -25,3 +25,13 @@ export function contactItems(basics: {
 }): string[] {
   return [basics.email, basics.phone, basics.location, basics.url].filter(Boolean);
 }
+
+/** "B.Sc. Computer Science" from the degree and field of study. */
+export function educationTitle(ed: { studyType: string; area: string }): string {
+  return [ed.studyType, ed.area].filter(Boolean).join(' ');
+}
+
+/** Drops blank bullet lines the editor leaves behind while typing. */
+export function cleanHighlights(highlights: string[]): string[] {
+  return highlights.map((h) => h.trim()).filter(Boolean);
+}

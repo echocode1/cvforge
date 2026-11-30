@@ -19,7 +19,8 @@ export function CvPaper({ children, fontFamily }: { children: ReactNode; fontFam
         boxSizing: 'border-box',
         overflow: 'hidden',
         '& *': { boxSizing: 'border-box' },
-        '& h1, & h2, & h3, & p, & ul': { m: 0 },
+        // :where() keeps the reset at zero specificity, so each template's own heading/list margins win.
+        '& :where(h1, h2, h3, p, ul)': { m: 0 },
       }}
     >
       {children}

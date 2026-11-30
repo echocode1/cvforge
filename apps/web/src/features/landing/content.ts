@@ -26,6 +26,16 @@ export const TEMPLATES: { id: TemplateId; description: string }[] = [
   { id: 'minimal', description: 'Clean single column with fine rules. Safe for any industry.' },
   { id: 'modern', description: 'Dark sidebar for contact and skills, roomy main column.' },
   { id: 'classic', description: 'Centered serif header. Traditional and formal.' },
+  { id: 'europass', description: 'The familiar European format, with a label column on the left.' },
+  { id: 'ats', description: 'Plain black and white. Built for online application portals.' },
+  { id: 'executive', description: 'Navy header and career focus for senior roles.' },
+  { id: 'timeline', description: 'A vertical timeline with skills as tags.' },
+  { id: 'corporate', description: 'Light information panel for banking, consulting and sales.' },
+  {
+    id: 'academic',
+    description: 'Dates in the margin, education first. For research and teaching.',
+  },
+  { id: 'technical', description: 'Skills and projects first. For software, data and IT roles.' },
 ];
 
 export const FAQS = [
