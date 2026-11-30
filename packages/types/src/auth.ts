@@ -16,3 +16,13 @@ export interface AuthResponse {
   token: string;
   user: AuthUser;
 }
+export interface UpdateProfileInput {
+  name: string;
+}
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+export interface DeleteAccountInput {
+  password: string;
+}

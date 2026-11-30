@@ -1,4 +1,13 @@
-import type { ApiResponse, AuthResponse, AuthUser, LoginInput, SignUpInput } from '@cvforge/types';
+import type {
+  ApiResponse,
+  AuthResponse,
+  AuthUser,
+  ChangePasswordInput,
+  DeleteAccountInput,
+  LoginInput,
+  SignUpInput,
+  UpdateProfileInput,
+} from '@cvforge/types';
 import { getHttp } from '../http';
 export const authService = {
   async signUp(input: SignUpInput): Promise<AuthResponse> {
@@ -11,6 +20,23 @@ export const authService = {
   },
   async me(): Promise<AuthUser> {
     const { data } = await getHttp().get<ApiResponse<AuthUser>>('/auth/me');
+    return data.data;
+  },
+  async updateProfile(input: UpdateProfileInput): Promise<AuthUser> {
+    const { data } = await getHttp().patch<ApiResponse<AuthUser>>('/auth/me', input);
+    return data.data;
+  },
+  async changePassword(input: ChangePasswordInput): Promise<{ changed: true }> {
+    const { data } = await getHttp().post<ApiResponse<{ changed: true }>>(
+      '/auth/change-password',
+      input,
+    );
+    return data.data;
+  },
+  async deleteAccount(input: DeleteAccountInput): Promise<{ deleted: true }> {
+    const { data } = await getHttp().delete<ApiResponse<{ deleted: true }>>('/auth/me', {
+      data: input,
+    });
     return data.data;
   },
 };

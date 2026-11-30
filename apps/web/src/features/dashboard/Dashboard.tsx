@@ -7,7 +7,6 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
-import Skeleton from '@mui/material/Skeleton';
 import Snackbar from '@mui/material/Snackbar';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -16,6 +15,7 @@ import { useCreateCv, useCvs, useDeleteCv, useUpdateCvById } from '@cvforge/api-
 import { sampleCvData, type Cv } from '@cvforge/types';
 import {
   CvCard,
+  CvCardSkeleton,
   EmptyState,
   RevealGroup,
   RevealItem,
@@ -77,7 +77,7 @@ export function Dashboard() {
       {isPending && !error && (
         <Box sx={GRID} aria-busy="true" aria-label="Loading your CVs">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} variant="rounded" height={352} />
+            <CvCardSkeleton key={i} />
           ))}
         </Box>
       )}
@@ -219,6 +219,7 @@ export function Dashboard() {
         autoHideDuration={2800}
         onClose={() => setNotice(null)}
         message={notice}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       />
     </Box>
   );

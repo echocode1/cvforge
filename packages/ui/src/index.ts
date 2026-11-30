@@ -18,3 +18,8 @@ export * from './shell/AppShell';
 export * from './dashboard/CvCard';
 export * from './dashboard/EmptyState';
 export * from './feedback/SlowServerHint';
+export * from './cv/templateInfo';
+export * from './dashboard/CvCardSkeleton';
+export * from './dashboard/TemplateChoiceCard';
+export * from './shell/AppShellSkeleton';
+export * from './components/SettingsSection';

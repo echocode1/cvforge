@@ -4,9 +4,10 @@ import { Suspense } from 'react';
 import { useParams } from 'next/navigation';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
 import { useCv } from '@cvforge/api-client';
+import { SlowServerHint } from '@cvforge/ui';
 import { CvEditor } from './CvEditor';
+import { EditorSkeleton } from './EditorSkeleton';
 
 export function EditorPage() {
   const params = useParams<{ id: string }>();
@@ -14,8 +15,9 @@ export function EditorPage() {
 
   if (isPending) {
     return (
-      <Box sx={{ p: 6, display: 'grid', placeItems: 'center' }}>
-        <CircularProgress aria-label="Loading CV" />
+      <Box sx={{ display: 'grid', gap: 2 }}>
+        <SlowServerHint active />
+        <EditorSkeleton />
       </Box>
     );
   }
@@ -23,14 +25,14 @@ export function EditorPage() {
     return (
       <Box sx={{ p: 4 }}>
         <Alert severity="error">
-          This CV could not be loaded. It may have been deleted, or the API restarted (data is stored in memory for now).
+          This CV could not be loaded. It may have been deleted, or it belongs to another account.
         </Alert>
       </Box>
     );
   }
   // key = id so local draft state resets only when switching CVs
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<EditorSkeleton />}>
       <CvEditor key={cv.id} cv={cv} />
     </Suspense>
   );

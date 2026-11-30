@@ -18,17 +18,24 @@ const NAV_ITEMS: ShellNavItem[] = [
   },
   {
     label: 'Templates',
-    href: '#',
+    href: ROUTES.templates,
     icon: <LayoutTemplate size={18} />,
-    disabled: true,
-    badge: 'Soon',
+    match: [ROUTES.templates],
   },
   { label: 'Upload CV', href: '#', icon: <Upload size={18} />, disabled: true, badge: 'Soon' },
-  { label: 'Settings', href: '#', icon: <Settings size={18} />, disabled: true, badge: 'Soon' },
+  {
+    label: 'Settings',
+    href: ROUTES.settings,
+    icon: <Settings size={18} />,
+    match: [ROUTES.settings],
+  },
 ];
 
 function titleFor(pathname: string) {
-  return pathname.startsWith('/cvs/') ? 'Editor' : 'My CVs';
+  if (pathname.startsWith('/cvs/')) return 'Editor';
+  if (pathname.startsWith(ROUTES.templates)) return 'Templates';
+  if (pathname.startsWith(ROUTES.settings)) return 'Settings';
+  return 'My CVs';
 }
 
 export function AppLayout({ children }: { children: ReactNode }) {

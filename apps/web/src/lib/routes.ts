@@ -3,4 +3,6 @@ export const ROUTES = {
   signUp: '/signup',
   signIn: '/login',
   dashboard: '/dashboard',
+  templates: '/templates',
+  settings: '/settings',
 } as const;

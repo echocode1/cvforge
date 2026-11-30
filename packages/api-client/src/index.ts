@@ -6,3 +6,4 @@ export * from './services/cvs.service';
 export * from './services/auth.service';
 export * from './hooks/useHealth';
 export * from './hooks/useCvs';
+export * from './hooks/useAccount';
