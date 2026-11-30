@@ -15,13 +15,10 @@ import {
   TemplateChoiceCard,
 } from '@cvforge/ui';
 
+/** Same auto-fill grid as the dashboard: adds columns on wide screens instead of stretching cards. */
 const GRID = {
   display: 'grid',
-  gridTemplateColumns: {
-    xs: 'minmax(0,1fr)',
-    sm: 'repeat(2, minmax(0,1fr))',
-    lg: 'repeat(3, minmax(0,1fr))',
-  },
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
   gap: 2,
 } as const;
 

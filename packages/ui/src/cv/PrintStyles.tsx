@@ -28,6 +28,7 @@ export function PrintStyles() {
             padding: '0 !important',
             background: 'none !important',
             overflow: 'visible !important',
+            maxHeight: 'none !important',
             position: 'static !important',
             display: 'block !important',
           },

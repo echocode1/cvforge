@@ -268,7 +268,7 @@ export function AppShell({
       sx={{
         display: 'grid',
         gridTemplateColumns: { xs: 'minmax(0,1fr)', md: `${SIDEBAR_W}px minmax(0,1fr)` },
-        minHeight: '100vh',
+        minHeight: '100dvh',
       }}
     >
       <Box
@@ -278,7 +278,7 @@ export function AppShell({
           display: { xs: 'none', md: 'block' },
           position: 'sticky',
           top: 0,
-          height: '100vh',
+          height: '100dvh',
           bgcolor: brand.ink,
         }}
       >

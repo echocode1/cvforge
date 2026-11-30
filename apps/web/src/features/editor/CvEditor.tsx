@@ -11,7 +11,7 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { useUpdateCv } from '@cvforge/api-client';
 import type { Cv, CvData, TemplateId } from '@cvforge/types';
-import { CvDocument, PrintStyles } from '@cvforge/ui';
+import { CvDocument, PrintStyles, useFitZoom } from '@cvforge/ui';
 import { Field } from './fields';
 import {
   BasicsSection,
@@ -33,7 +33,9 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
   error: 'Could not save. Retrying on your next edit.',
 };
 
+/** Used until the panel is measured; afterwards the sheet is fitted to the panel width. */
 const PREVIEW_ZOOM = 0.64;
+const PREVIEW_MAX_ZOOM = 0.8;
 
 export function CvEditor({ cv }: { cv: Cv }) {
   const [title, setTitle] = useState(cv.title);
@@ -42,6 +44,11 @@ export function CvEditor({ cv }: { cv: Cv }) {
   const [status, setStatus] = useState<SaveStatus>('saved');
   const dirty = useRef(false);
   const update = useUpdateCv(cv.id);
+  // inset 32 = the panel's padding at its widest (16px a side from `sm` up); phones get 16px spare.
+  const { ref: previewRef, zoom } = useFitZoom<HTMLDivElement>(PREVIEW_MAX_ZOOM, {
+    min: 0.3,
+    inset: 32,
+  });
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
@@ -145,21 +152,24 @@ export function CvEditor({ cv }: { cv: Cv }) {
         </Box>
 
         <Box
+          ref={previewRef}
           className="cv-preview-col"
           sx={{
             position: { lg: 'sticky' },
             top: 72,
             overflow: 'auto',
+            maxHeight: { lg: 'calc(100dvh - 88px)' },
             bgcolor: 'action.hover',
             borderRadius: 2,
-            p: 2,
+            p: { xs: 1, sm: 2 },
             display: 'flex',
-            justifyContent: 'center',
+            // `safe` keeps the left edge reachable if the sheet is ever wider than the panel.
+            justifyContent: 'safe center',
           }}
         >
           <Box
             className="cv-preview-scale"
-            sx={{ zoom: PREVIEW_ZOOM, flexShrink: 0, boxShadow: 3 }}
+            sx={{ zoom: zoom ?? PREVIEW_ZOOM, flexShrink: 0, boxShadow: 3 }}
           >
             <CvDocument data={data} templateId={templateId} />
           </Box>

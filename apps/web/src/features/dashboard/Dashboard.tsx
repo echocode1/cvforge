@@ -28,7 +28,7 @@ import { RenameDialog } from './RenameDialog';
 
 const GRID = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))',
   gap: 2,
 } as const;
 

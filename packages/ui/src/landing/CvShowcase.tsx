@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { CvData, TemplateId } from '@cvforge/types';
 import { CvDocument, TEMPLATE_LABELS } from '../cv/CvDocument';
+import { useFitZoom } from '../cv/useFitZoom';
 import { EASE } from '../motion/variants';
 import { brand } from '../theme/theme';
 
@@ -36,6 +37,9 @@ export function CvShowcase({
 
   const current = templates[index] ?? templates[0] ?? 'minimal';
 
+  // Shrinks the sheet to fit narrow phones; the breakpoint values apply until it is measured.
+  const { ref: fitRef, zoom } = useFitZoom<HTMLDivElement>(0.52);
+
   // Keeps the active tab centred in the strip as templates change, without moving the page.
   const stripRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -50,14 +54,17 @@ export function CvShowcase({
   }, [current]);
 
   return (
-    <Box sx={{ display: 'grid', justifyItems: 'center', gap: 2 }}>
+    <Box
+      ref={fitRef}
+      sx={{ display: 'grid', justifyItems: 'center', gap: 2, width: '100%', minWidth: 0 }}
+    >
       <motion.div
         animate={{ y: [0, -8, 0] }}
         transition={{ duration: 7, ease: 'easeInOut', repeat: Infinity }}
       >
         <Box
           sx={{
-            '--zoom': { xs: 0.4, sm: 0.5, md: 0.52 },
+            '--zoom': zoom ?? { xs: 0.34, sm: 0.5, md: 0.52 },
             zoom: 'var(--zoom)',
             width: PAPER_W,
             height: 700,

@@ -87,7 +87,10 @@ export function LandingPage() {
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '1.1fr 0.9fr' },
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                md: 'minmax(0, 1.1fr) minmax(0, 0.9fr)',
+              },
               gap: { xs: 4, md: 6 },
               alignItems: 'center',
               py: { xs: 1, md: 2 },
@@ -200,7 +203,7 @@ export function LandingPage() {
             stagger={0.14}
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+              gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' },
               gap: 2,
             }}
           >
@@ -222,7 +225,11 @@ export function LandingPage() {
             stagger={0.09}
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                sm: 'repeat(2, minmax(0, 1fr))',
+                md: 'repeat(3, minmax(0, 1fr))',
+              },
               gap: 2,
             }}
           >

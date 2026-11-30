@@ -7,6 +7,7 @@ export * from './motion/SectionHeading';
 export * from './motion/useActiveSection';
 export * from './cv/CvDocument';
 export * from './cv/PrintStyles';
+export * from './cv/useFitZoom';
 export * from './cv/helpers';
 export * from './landing/Section';
 export * from './landing/SiteHeader';

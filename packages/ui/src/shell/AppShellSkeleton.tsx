@@ -24,7 +24,7 @@ export function AppShellSkeleton({ notice }: { notice?: ReactNode }) {
       sx={{
         display: 'grid',
         gridTemplateColumns: { xs: 'minmax(0,1fr)', md: `${SIDEBAR_W}px minmax(0,1fr)` },
-        minHeight: '100vh',
+        minHeight: '100dvh',
       }}
     >
       <Box
@@ -102,7 +102,7 @@ export function AppShellSkeleton({ notice }: { notice?: ReactNode }) {
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))',
               gap: 2,
             }}
           >

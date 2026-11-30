@@ -16,7 +16,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (status === 'authenticated') return <>{children}</>;
   if (status === 'unreachable')
     return (
-      <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 3 }}>
+      <Box sx={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', p: 3 }}>
         <Box sx={{ display: 'grid', gap: 2, maxWidth: 420 }}>
           <Alert severity="warning">
             We could not reach the server. Your session is still saved; try again in a moment.
