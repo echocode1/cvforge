@@ -2,17 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
-import {
-  ApiRequestError,
-  useCreateCv,
-  useDeleteImport,
-  useImports,
-  useUploadCv,
-} from '@cvforge/api-client';
+import { useCreateCv, useDeleteImport, useImports, useUploadCv } from '@cvforge/api-client';
 import { TEMPLATE_IDS, type CvImport, type TemplateId } from '@cvforge/types';
 import {
   FileDropzone,
@@ -21,7 +13,9 @@ import {
   TEMPLATE_DESCRIPTIONS,
   TEMPLATE_LABELS,
   TemplateChoiceCard,
+  notify,
 } from '@cvforge/ui';
+import { errorMessage } from '@/lib/errors';
 import { ExtractingSkeleton } from './ExtractingSkeleton';
 import { ImportSummary } from './ImportSummary';
 import { SavedDetails } from './SavedDetails';
@@ -40,16 +34,6 @@ function checkFile(file: File): string | null {
   return null;
 }
 
-/** The rate limiter's own message is technical; our daily-limit message is already plain English. */
-function friendly(error: unknown): string {
-  if (error instanceof ApiRequestError) {
-    if (error.statusCode === 429 && error.message.startsWith('ThrottlerException'))
-      return 'Too many attempts. Wait a minute, then try again.';
-    return error.message;
-  }
-  return 'Could not upload your CV. Check your connection and try again.';
-}
-
 export function UploadPage() {
   const router = useRouter();
   const upload = useUploadCv();
@@ -58,15 +42,19 @@ export function UploadPage() {
   const { data: saved } = useImports();
 
   const [current, setCurrent] = useState<CvImport | null>(null);
-  const [problem, setProblem] = useState('');
   const [active, setActive] = useState<TemplateId | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const onFile = (file: File) => {
     const bad = checkFile(file);
-    setProblem(bad ?? '');
-    if (bad) return;
-    upload.mutate(file, { onSuccess: (item) => setCurrent(item) });
+    if (bad) return void notify.error(bad);
+    upload.mutate(file, {
+      onSuccess: (item) => {
+        setCurrent(item);
+        notify.success('Details extracted. Pick a template.');
+      },
+      onError: (e) =>
+        notify.error(errorMessage(e, 'Could not read this file. Try again or use another file.')),
+    });
   };
 
   const useTemplate = (item: CvImport, templateId: TemplateId) => {
@@ -77,11 +65,15 @@ export function UploadPage() {
         templateId,
         data: item.data,
       },
-      { onSuccess: (cv) => router.push(`/cvs/${cv.id}`), onError: () => setActive(null) },
+      {
+        onSuccess: (cv) => router.push(`/cvs/${cv.id}`),
+        onError: (e) => {
+          setActive(null);
+          notify.error(errorMessage(e, 'Could not create the CV.'));
+        },
+      },
     );
   };
-
-  const message = problem || (upload.isError ? friendly(upload.error) : '');
 
   return (
     <Box sx={{ display: 'grid', gap: 2.5 }}>
@@ -90,16 +82,6 @@ export function UploadPage() {
         contact details, experience, education and skills. Check the result before choosing a
         template.
       </Typography>
-      {message && (
-        <Alert severity="error" role="alert">
-          {message}
-        </Alert>
-      )}
-      {create.isError && (
-        <Alert severity="error" role="alert">
-          Could not create the CV. Check your connection and try again.
-        </Alert>
-      )}
 
       {upload.isPending ? (
         <ExtractingSkeleton />
@@ -142,20 +124,17 @@ export function UploadPage() {
                 busy={remove.isPending}
                 onUse={setCurrent}
                 onDelete={(item) =>
-                  remove.mutate(item.id, { onSuccess: () => setNotice('Saved details deleted') })
+                  remove.mutate(item.id, {
+                    onSuccess: () => notify.success('Saved details deleted'),
+                    onError: (e) =>
+                      notify.error(errorMessage(e, 'Could not delete these details.')),
+                  })
                 }
               />
             </Box>
           )}
         </>
       )}
-      <Snackbar
-        open={notice !== null}
-        autoHideDuration={2800}
-        onClose={() => setNotice(null)}
-        message={notice}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      />
     </Box>
   );
 }

@@ -1,13 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
-import Snackbar from '@mui/material/Snackbar';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Copy, Pencil, Plus, Search, Trash2 } from 'lucide-react';
@@ -21,8 +19,10 @@ import {
   RevealItem,
   SlowServerHint,
   TEMPLATE_LABELS,
+  notify,
 } from '@cvforge/ui';
 import { timeAgo } from '@cvforge/utils';
+import { errorMessage } from '@/lib/errors';
 import { DeleteDialog } from './DeleteDialog';
 import { RenameDialog } from './RenameDialog';
 
@@ -34,7 +34,7 @@ const GRID = {
 
 export function Dashboard() {
   const router = useRouter();
-  const { data: cvs, isPending, error } = useCvs();
+  const { data: cvs, isPending, error, refetch } = useCvs();
   const create = useCreateCv();
   const update = useUpdateCvById();
   const remove = useDeleteCv();
@@ -42,37 +42,39 @@ export function Dashboard() {
   const [query, setQuery] = useState('');
   const [renaming, setRenaming] = useState<Cv | null>(null);
   const [deleting, setDeleting] = useState<Cv | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return cvs?.filter((cv) => cv.title.toLowerCase().includes(q)) ?? [];
   }, [cvs, query]);
 
+  useEffect(() => {
+    if (error)
+      notify.error(errorMessage(error, 'Could not load your CVs.'), {
+        retry: () => void refetch(),
+      });
+  }, [error, refetch]);
+
   const openNew = (title: string, withSample: boolean) =>
     create.mutate(
       { title, ...(withSample ? { data: sampleCvData } : {}) },
-      { onSuccess: (cv) => router.push(`/cvs/${cv.id}`) },
+      {
+        onSuccess: (cv) => router.push(`/cvs/${cv.id}`),
+        onError: (e) => notify.error(errorMessage(e, 'Could not create the CV.')),
+      },
     );
 
   const duplicate = (cv: Cv) =>
     create.mutate(
       { title: `${cv.title} (copy)`, templateId: cv.templateId, data: cv.data },
-      { onSuccess: () => setNotice('CV duplicated') },
+      {
+        onSuccess: () => notify.success('CV duplicated'),
+        onError: (e) => notify.error(errorMessage(e, 'Could not duplicate the CV.')),
+      },
     );
 
   return (
     <Box sx={{ display: 'grid', gap: 2.5 }}>
-      {create.isError && (
-        <Alert severity="error">Could not create the CV. Check that the API is running.</Alert>
-      )}
-      {error && (
-        <Alert severity="error">
-          Could not reach the API. Start it with <code>pnpm dev</code> and check
-          NEXT_PUBLIC_API_URL.
-        </Alert>
-      )}
-
       {isPending && !error && <SlowServerHint active={isPending && !error} />}
       {isPending && !error && (
         <Box sx={GRID} aria-busy="true" aria-label="Loading your CVs">
@@ -80,6 +82,18 @@ export function Dashboard() {
             <CvCardSkeleton key={i} />
           ))}
         </Box>
+      )}
+
+      {error && !cvs && (
+        <EmptyState
+          title="Your CVs did not load"
+          text="Check your connection, then try again."
+          actions={
+            <Button variant="contained" onClick={() => void refetch()}>
+              Try again
+            </Button>
+          }
+        />
       )}
 
       {cvs && cvs.length === 0 && (
@@ -194,8 +208,9 @@ export function Dashboard() {
             {
               onSuccess: () => {
                 setRenaming(null);
-                setNotice('CV renamed');
+                notify.success('CV renamed');
               },
+              onError: (e) => notify.error(errorMessage(e, 'Could not rename the CV.')),
             },
           );
         }}
@@ -209,17 +224,11 @@ export function Dashboard() {
           remove.mutate(deleting.id, {
             onSuccess: () => {
               setDeleting(null);
-              setNotice('CV deleted');
+              notify.success('CV deleted');
             },
+            onError: (e) => notify.error(errorMessage(e, 'Could not delete the CV.')),
           });
         }}
-      />
-      <Snackbar
-        open={notice !== null}
-        autoHideDuration={2800}
-        onClose={() => setNotice(null)}
-        message={notice}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       />
     </Box>
   );

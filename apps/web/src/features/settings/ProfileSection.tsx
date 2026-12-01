@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
-import { ApiRequestError, useUpdateProfile } from '@cvforge/api-client';
-import { SettingsSection } from '@cvforge/ui';
+import { useUpdateProfile } from '@cvforge/api-client';
+import { SettingsSection, notify } from '@cvforge/ui';
+import { errorMessage } from '@/lib/errors';
 import { useAuth } from '../auth/AuthProvider';
 
 export function ProfileSection({ onNotice }: { onNotice: (message: string) => void }) {
@@ -26,6 +26,7 @@ export function ProfileSection({ onNotice }: { onNotice: (message: string) => vo
           setName(next.name ?? '');
           onNotice('Profile saved');
         },
+        onError: (error) => notify.error(errorMessage(error, 'Could not save your profile.')),
       },
     );
   }
@@ -36,13 +37,6 @@ export function ProfileSection({ onNotice }: { onNotice: (message: string) => vo
       description="Your name appears in the sidebar. Your email is what you sign in with."
     >
       <Box component="form" onSubmit={submit} sx={{ display: 'grid', gap: 2, maxWidth: 480 }}>
-        {update.isError && (
-          <Alert severity="error" role="alert">
-            {update.error instanceof ApiRequestError
-              ? update.error.message
-              : 'Could not save your profile.'}
-          </Alert>
-        )}
         <TextField
           label="Name"
           value={name}

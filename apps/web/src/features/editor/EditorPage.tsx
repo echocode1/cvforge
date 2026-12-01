@@ -1,32 +1,31 @@
 'use client';
 
-import { Suspense } from 'react';
-import { useParams } from 'next/navigation';
-import Alert from '@mui/material/Alert';
+import { Suspense, useEffect } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import Box from '@mui/material/Box';
 import { useCv } from '@cvforge/api-client';
-import { SlowServerHint } from '@cvforge/ui';
+import { SlowServerHint, notify } from '@cvforge/ui';
 import { CvEditor } from './CvEditor';
+import { ROUTES } from '@/lib/routes';
 import { EditorSkeleton } from './EditorSkeleton';
 
 export function EditorPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const { data: cv, isPending, error } = useCv(params.id);
+  const failed = Boolean(error) || (!isPending && !cv);
 
-  if (isPending) {
+  useEffect(() => {
+    if (!failed) return;
+    notify.error('This CV could not be loaded. It may have been deleted.');
+    router.replace(ROUTES.dashboard);
+  }, [failed, router]);
+
+  if (isPending || failed) {
     return (
       <Box sx={{ display: 'grid', gap: 2 }}>
-        <SlowServerHint active />
+        <SlowServerHint active={isPending} />
         <EditorSkeleton />
-      </Box>
-    );
-  }
-  if (error || !cv) {
-    return (
-      <Box sx={{ p: 4 }}>
-        <Alert severity="error">
-          This CV could not be loaded. It may have been deleted, or it belongs to another account.
-        </Alert>
       </Box>
     );
   }

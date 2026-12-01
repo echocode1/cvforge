@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 import { QueryProvider, configureHttp } from '@cvforge/api-client';
-import { AppThemeProvider } from '@cvforge/ui';
+import { AppThemeProvider, AppToaster } from '@cvforge/ui';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { clearToken, getToken } from '@/lib/token';
 
@@ -20,6 +20,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <AppThemeProvider>
         <QueryProvider>
           <AuthProvider>{children}</AuthProvider>
+          <AppToaster />
         </QueryProvider>
       </AppThemeProvider>
     </AppRouterCacheProvider>

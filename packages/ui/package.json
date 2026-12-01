@@ -28,6 +28,7 @@
   "dependencies": {
     "@cvforge/types": "workspace:*",
     "framer-motion": "^12.43.0",
-    "lucide-react": "^1.80.0"
+    "lucide-react": "^1.80.0",
+    "sonner": "^2.0.8"
   }
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -10,9 +9,10 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import Skeleton from '@mui/material/Skeleton';
 import TextField from '@mui/material/TextField';
-import { ApiRequestError, useCvs, useDeleteAccount } from '@cvforge/api-client';
-import { SettingsSection } from '@cvforge/ui';
+import { useCvs, useDeleteAccount } from '@cvforge/api-client';
+import { SettingsSection, notify } from '@cvforge/ui';
 import { ROUTES } from '@/lib/routes';
+import { errorMessage } from '@/lib/errors';
 import { useAuth } from '../auth/AuthProvider';
 
 export function DeleteAccountSection() {
@@ -32,7 +32,16 @@ export function DeleteAccountSection() {
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!password) return;
-    remove.mutate({ password }, { onSuccess: () => logout(ROUTES.home) });
+    remove.mutate(
+      { password },
+      {
+        onSuccess: () => {
+          logout(ROUTES.home);
+          notify.success('Your account has been deleted.');
+        },
+        onError: (error) => notify.error(errorMessage(error, 'Could not delete your account.')),
+      },
+    );
   }
 
   return (
@@ -60,13 +69,6 @@ export function DeleteAccountSection() {
                 </>
               )}
             </DialogContentText>
-            {remove.isError && (
-              <Alert severity="error" role="alert">
-                {remove.error instanceof ApiRequestError
-                  ? remove.error.message
-                  : 'Could not delete your account.'}
-              </Alert>
-            )}
             <TextField
               autoFocus
               fullWidth

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
@@ -15,7 +14,9 @@ import {
   TEMPLATE_DESCRIPTIONS,
   TEMPLATE_LABELS,
   TemplateChoiceCard,
+  notify,
 } from '@cvforge/ui';
+import { errorMessage } from '@/lib/errors';
 
 /** Same auto-fill grid as the dashboard: adds columns on wide screens instead of stretching cards. */
 const GRID = {
@@ -47,7 +48,10 @@ export function TemplatesPage() {
       },
       {
         onSuccess: (cv) => router.push(`/cvs/${cv.id}`),
-        onError: () => setActive(null),
+        onError: (e) => {
+          setActive(null);
+          notify.error(errorMessage(e, 'Could not create the CV.'));
+        },
       },
     );
   };
@@ -73,11 +77,6 @@ export function TemplatesPage() {
             </MenuItem>
           ))}
         </TextField>
-      )}
-      {create.isError && (
-        <Alert severity="error" role="alert">
-          Could not create the CV. Check your connection and try again.
-        </Alert>
       )}
       <RevealGroup stagger={0.08} sx={GRID}>
         {TEMPLATE_IDS.map((id) => (

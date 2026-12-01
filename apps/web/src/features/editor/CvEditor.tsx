@@ -11,7 +11,7 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { useUpdateCv } from '@cvforge/api-client';
 import type { Cv, CvData, TemplateId } from '@cvforge/types';
-import { CvDocument, PrintStyles, useFitZoom } from '@cvforge/ui';
+import { CvDocument, PrintStyles, notify, useFitZoom } from '@cvforge/ui';
 import { Field } from './fields';
 import {
   BasicsSection,
@@ -24,13 +24,12 @@ import {
 } from './sections';
 import { TemplatePicker } from './TemplatePicker';
 
-type SaveStatus = 'saved' | 'unsaved' | 'saving' | 'error';
+type SaveStatus = 'saved' | 'unsaved' | 'saving';
 
 const STATUS_TEXT: Record<SaveStatus, string> = {
   saved: 'All changes saved',
   unsaved: 'Unsaved changes',
   saving: 'Saving...',
-  error: 'Could not save. Retrying on your next edit.',
 };
 
 /** Used until the panel is measured; afterwards the sheet is fitted to the panel width. */
@@ -72,7 +71,13 @@ export function CvEditor({ cv }: { cv: Cv }) {
       setStatus('saving');
       update.mutate(
         { title: title.trim() || 'Untitled CV', templateId, data },
-        { onSuccess: () => setStatus('saved'), onError: () => setStatus('error') },
+        {
+          onSuccess: () => setStatus('saved'),
+          onError: () => {
+            setStatus('unsaved');
+            notify.error('Could not save your changes. We will try again on your next edit.');
+          },
+        },
       );
     }, 800);
     return () => clearTimeout(timer);
@@ -102,12 +107,7 @@ export function CvEditor({ cv }: { cv: Cv }) {
           <Field label="CV name" value={title} onChange={(e) => edit(setTitle)(e.target.value)} />
         </Box>
         <TemplatePicker value={templateId} onChange={edit(setTemplateId)} />
-        <Typography
-          variant="body2"
-          color={status === 'error' ? 'error' : 'text.secondary'}
-          role="status"
-          sx={{ ml: 'auto' }}
-        >
+        <Typography variant="body2" color="text.secondary" role="status" sx={{ ml: 'auto' }}>
           {STATUS_TEXT[status]}
         </Typography>
         <Button variant="contained" onClick={() => window.print()}>

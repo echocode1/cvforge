@@ -2,12 +2,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { ApiRequestError } from '@cvforge/api-client';
+import { notify } from '@cvforge/ui';
 import { ROUTES } from '@/lib/routes';
 import { AuthHeader } from './AuthHeader';
 import { useAuth } from './AuthProvider';
@@ -18,24 +18,22 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (status === 'authenticated') router.replace(ROUTES.dashboard);
   }, [status, router]);
   async function submit(event: FormEvent) {
     event.preventDefault();
-    setError('');
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError('Enter a valid email address.');
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return notify.error('Enter a valid email address.');
     if (mode === 'signup' && password.length < 8)
-      return setError('Use at least 8 characters for your password.');
+      return notify.error('Use at least 8 characters for your password.');
     setBusy(true);
     try {
       if (mode === 'login') await login({ email, password });
       else await signUp({ email, password, ...(name.trim() ? { name: name.trim() } : {}) });
       router.replace(ROUTES.dashboard);
     } catch (e) {
-      setError(
+      notify.error(
         e instanceof ApiRequestError ? e.message : 'Something went wrong. Please try again.',
       );
       setBusy(false);
@@ -70,7 +68,6 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
           <Typography color="text.secondary">
             {signup ? 'Your CVs are saved to your dashboard.' : 'Sign in to open your CVs.'}
           </Typography>
-          {error && <Alert severity="error">{error}</Alert>}
           {signup && (
             <TextField
               label="Name (optional)"

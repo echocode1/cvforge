@@ -1,25 +1,23 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
-import { ApiRequestError, useChangePassword } from '@cvforge/api-client';
-import { SettingsSection } from '@cvforge/ui';
+import { useChangePassword } from '@cvforge/api-client';
+import { SettingsSection, notify } from '@cvforge/ui';
+import { errorMessage } from '@/lib/errors';
 
 export function PasswordSection({ onNotice }: { onNotice: (message: string) => void }) {
   const change = useChangePassword();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [problem, setProblem] = useState('');
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    setProblem('');
-    if (next.length < 8) return setProblem('Use at least 8 characters for the new password.');
-    if (next !== confirm) return setProblem('The new passwords do not match.');
+    if (next.length < 8) return notify.error('Use at least 8 characters for the new password.');
+    if (next !== confirm) return notify.error('The new passwords do not match.');
     change.mutate(
       { currentPassword: current, newPassword: next },
       {
@@ -29,17 +27,10 @@ export function PasswordSection({ onNotice }: { onNotice: (message: string) => v
           setConfirm('');
           onNotice('Password changed');
         },
+        onError: (error) => notify.error(errorMessage(error, 'Could not change your password.')),
       },
     );
   }
-
-  const message =
-    problem ||
-    (change.isError
-      ? change.error instanceof ApiRequestError
-        ? change.error.message
-        : 'Could not change your password.'
-      : '');
 
   return (
     <SettingsSection
@@ -47,11 +38,6 @@ export function PasswordSection({ onNotice }: { onNotice: (message: string) => v
       description="Use at least 8 characters. You stay signed in on this device."
     >
       <Box component="form" onSubmit={submit} sx={{ display: 'grid', gap: 2, maxWidth: 480 }}>
-        {message && (
-          <Alert severity="error" role="alert">
-            {message}
-          </Alert>
-        )}
         <TextField
           label="Current password"
           type="password"
