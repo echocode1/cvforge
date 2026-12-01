@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { FileText, LayoutTemplate, Settings, Upload } from 'lucide-react';
-import { AppShell, type ShellNavItem } from '@cvforge/ui';
+import { AppShell, notify, type ShellNavItem } from '@cvforge/ui';
 import { ROUTES } from '@/lib/routes';
 import { NewCvButton } from './NewCvButton';
 import { useAuth } from '../auth/AuthProvider';
@@ -59,6 +59,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       onLogout={() => {
         logout();
         router.replace(ROUTES.signIn);
+        notify.success('You have been logged out.');
       }}
       backLink={{ label: 'Back to website', href: ROUTES.home }}
       linkComponent={Link}

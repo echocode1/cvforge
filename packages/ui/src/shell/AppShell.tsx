@@ -187,6 +187,36 @@ function SidebarContent({
             <ArrowLeft size={16} /> {backLink.label}
           </Box>
         )}
+        {onLogout && (
+          <Box
+            component="button"
+            type="button"
+            onClick={() => {
+              onNavigate?.();
+              onLogout();
+            }}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              width: '100%',
+              px: 1.5,
+              py: 1,
+              border: 0,
+              borderRadius: '10px',
+              bgcolor: 'transparent',
+              color: 'inherit',
+              font: 'inherit',
+              fontSize: '0.875rem',
+              textAlign: 'left',
+              cursor: 'pointer',
+              '&:hover': { bgcolor: 'rgba(255,255,255,.06)' },
+              '&:focus-visible': { outline: `2px solid ${brand.marigold}`, outlineOffset: -2 },
+            }}
+          >
+            <LogOut size={16} /> Log out
+          </Box>
+        )}
         <Box
           sx={{
             display: 'flex',
@@ -223,15 +253,6 @@ function SidebarContent({
               </Typography>
             )}
           </Box>
-          {onLogout && (
-            <IconButton
-              aria-label="Log out"
-              onClick={onLogout}
-              sx={{ color: 'rgba(255,255,255,.75)' }}
-            >
-              <LogOut size={18} />
-            </IconButton>
-          )}
         </Box>
       </Box>
     </Box>
