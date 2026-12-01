@@ -8,8 +8,9 @@ import { Logo, brand } from '@cvforge/ui';
 import { ROUTES } from '@/lib/routes';
 
 /** Slim header for the sign-in and sign-up pages: the logo leads back to the landing page. */
-export function AuthHeader({ mode }: { mode: 'login' | 'signup' }) {
-  const signup = mode === 'signup';
+export function AuthHeader({ mode }: { mode: 'login' | 'signup' | 'recovery' }) {
+  // Sign-up and password-recovery pages offer "Sign in"; the sign-in page offers "Create account".
+  const signup = mode !== 'login';
   return (
     <Box
       component="header"

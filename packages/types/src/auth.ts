@@ -26,3 +26,10 @@ export interface ChangePasswordInput {
 export interface DeleteAccountInput {
   password: string;
 }
+export interface ForgotPasswordInput {
+  email: string;
+}
+export interface ResetPasswordInput {
+  token: string;
+  password: string;
+}

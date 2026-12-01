@@ -93,6 +93,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
             helperText={signup ? 'At least 8 characters' : undefined}
             required
           />
+          {!signup && (
+            <Typography variant="body2" sx={{ justifySelf: 'end', mt: -1 }}>
+              <Link href={ROUTES.forgotPassword}>Forgot password?</Link>
+            </Typography>
+          )}
           <Button type="submit" variant="contained" size="large" disabled={busy}>
             {busy ? 'Please wait...' : signup ? 'Create account' : 'Sign in'}
           </Button>

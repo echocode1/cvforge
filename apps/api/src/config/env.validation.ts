@@ -5,6 +5,20 @@ export interface Env {
   DIRECT_URL: string;
   JWT_SECRET: string;
   JWT_EXPIRES_IN: string;
+  /** Public website address used in email links. Defaults to the first CORS_ORIGIN. */
+  APP_URL?: string;
+  /** Sender shown on emails, e.g. "CVForge <you@yourdomain.com>". */
+  MAIL_FROM?: string;
+  SMTP_HOST?: string;
+  SMTP_PORT: number;
+  SMTP_SECURE: boolean;
+  SMTP_USER?: string;
+  SMTP_PASS?: string;
+}
+
+function optional(raw: Record<string, unknown>, key: string): string | undefined {
+  const value = raw[key];
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined;
 }
 
 function required(raw: Record<string, unknown>, key: string): string {
@@ -20,6 +34,9 @@ export function validateEnv(raw: Record<string, unknown>): Env {
   const secret = required(raw, 'JWT_SECRET');
   if (secret.length < 16) throw new Error('JWT_SECRET must be at least 16 characters');
   const databaseUrl = required(raw, 'DATABASE_URL');
+  const smtpPort = Number(raw.SMTP_PORT ?? 587);
+  if (!Number.isInteger(smtpPort) || smtpPort <= 0)
+    throw new Error('SMTP_PORT must be a positive integer');
   return {
     PORT: port,
     CORS_ORIGIN: String(raw.CORS_ORIGIN ?? 'http://localhost:3000'),
@@ -27,5 +44,12 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     DIRECT_URL: typeof raw.DIRECT_URL === 'string' && raw.DIRECT_URL ? raw.DIRECT_URL : databaseUrl,
     JWT_SECRET: secret,
     JWT_EXPIRES_IN: String(raw.JWT_EXPIRES_IN ?? '7d'),
+    APP_URL: optional(raw, 'APP_URL'),
+    MAIL_FROM: optional(raw, 'MAIL_FROM'),
+    SMTP_HOST: optional(raw, 'SMTP_HOST'),
+    SMTP_PORT: smtpPort,
+    SMTP_SECURE: String(raw.SMTP_SECURE ?? '').toLowerCase() === 'true',
+    SMTP_USER: optional(raw, 'SMTP_USER'),
+    SMTP_PASS: optional(raw, 'SMTP_PASS'),
   };
 }

@@ -10,3 +10,4 @@ coverage
 .DS_Store
 .codex-cache
 apply-*.sh
+fix.sh
