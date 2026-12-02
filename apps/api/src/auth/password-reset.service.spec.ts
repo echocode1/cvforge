@@ -19,6 +19,12 @@ interface DeleteWhere {
   userId?: string;
 }
 
+beforeEach(() => {
+  // The service now logs each outcome; keep test output quiet.
+  jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+});
+afterEach(() => jest.restoreAllMocks());
+
 function setup(settings: Record<string, string> = {}) {
   const prisma = {
     user: { findUnique: jest.fn(), update: jest.fn() },
@@ -63,6 +69,16 @@ describe('PasswordResetService.request', () => {
     await flush();
     expect(prisma.passwordResetToken.create).not.toHaveBeenCalled();
     expect(mail.send).not.toHaveBeenCalled();
+  });
+
+  it('logs (without the full address) why nothing was sent for an unknown email', async () => {
+    const { prisma, service } = setup();
+    prisma.user.findUnique.mockResolvedValue(null);
+    await service.request('nobody@example.com');
+    const line = String(jest.mocked(Logger.prototype.log).mock.calls[0]?.[0]);
+    expect(line).toContain('no account');
+    expect(line).toContain('n***@example.com');
+    expect(line).not.toContain('nobody@example.com');
   });
 
   it('stores only a hash of the token and emails a link built from APP_URL', async () => {

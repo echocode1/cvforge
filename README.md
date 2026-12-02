@@ -237,7 +237,9 @@ Security properties:
 - Only a SHA-256 hash of the token is stored. Requesting a new link replaces the previous one, and a link works once.
 - At most one email per account per minute; the request endpoint is rate limited per IP.
 
-The API sends through Nodemailer over SMTP. Configure the SMTP variables above with an account that can send mail, and set `MAIL_FROM` to an address that account is allowed to use. For Gmail, use `smtp.gmail.com`, port `587`, `SMTP_SECURE=false`, and a Google app password. Check that your hosting provider allows outbound SMTP connections on the selected port.
+The API sends through Nodemailer over SMTP. Configure the SMTP variables above with an account that can send mail, and set `MAIL_FROM` to an address that account is allowed to use. For Gmail, use `smtp.gmail.com`, port `587`, `SMTP_SECURE=false`, and a Google app password. **Render's free plan blocks outbound SMTP on ports 25, 465 and 587**, which rules out Gmail's SMTP (it only offers 465 and 587) from a free Render service. Use a provider that also accepts port 2525, such as Brevo's free SMTP relay: `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=2525`, `SMTP_SECURE=false`, `SMTP_USER` set to your Brevo login email, `SMTP_PASS` set to a Brevo **SMTP key** (not an API key), and `MAIL_FROM` set to a sender you verified in Brevo. Gmail SMTP still works locally. A blocked port shows up in the API log as `Could not reach the SMTP server ... (ETIMEDOUT)`.
+
+Brevo replaces free-mail sender addresses (such as `@gmail.com`) with its own domain, so reset emails still send but may land in spam until you authenticate a domain of your own.
 
 If `SMTP_HOST` is unset, development logs the reset email and production logs a warning and sends nothing.
 

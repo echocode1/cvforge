@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'node:crypto';
-import { MailService } from '../mail/mail.service';
+import { MailService, maskEmail } from '../mail/mail.service';
 import { passwordResetEmail } from '../mail/mail.templates';
 import { PrismaService } from '../prisma/prisma.service';
 import type { ResetPasswordDto } from './dto/password-reset.dto';
@@ -33,14 +33,24 @@ export class PasswordResetService {
    */
   async request(email: string): Promise<{ sent: true }> {
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user) return { sent: true };
+    if (!user) {
+      // Server log only. The response to the browser stays identical.
+      this.logger.log(
+        `Password reset requested for ${maskEmail(email)}: no account, nothing sent.`,
+      );
+      return { sent: true };
+    }
 
     const latest = await this.prisma.passwordResetToken.findFirst({
       where: { userId: user.id },
       orderBy: { createdAt: 'desc' },
     });
-    if (latest && Date.now() - latest.createdAt.getTime() < RESEND_COOLDOWN_MS)
+    if (latest && Date.now() - latest.createdAt.getTime() < RESEND_COOLDOWN_MS) {
+      this.logger.log(
+        `Password reset requested for ${maskEmail(email)}: a link was sent less than a minute ago, nothing sent.`,
+      );
       return { sent: true };
+    }
 
     const token = randomBytes(32).toString('base64url');
     const now = new Date();
@@ -59,6 +69,7 @@ export class PasswordResetService {
     ]);
 
     const link = `${this.webUrl()}/reset-password?token=${token}`;
+    this.logger.log(`Password reset link created for ${maskEmail(user.email)}, sending email.`);
     void this.mail
       .send({ to: user.email, ...passwordResetEmail({ link, validForMinutes: TOKEN_TTL_MINUTES }) })
       .catch((error: unknown) =>
