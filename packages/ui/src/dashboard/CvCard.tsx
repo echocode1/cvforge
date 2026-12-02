@@ -37,19 +37,48 @@ export interface CvCardProps {
 }
 
 /** One saved design: live thumbnail, title, quick download and a menu for the rest. */
-export function CvCard({ title, meta, templateId, data, href, onDownload, menuActions, linkComponent }: CvCardProps) {
+export function CvCard({
+  title,
+  meta,
+  templateId,
+  data,
+  href,
+  onDownload,
+  menuActions,
+  linkComponent,
+}: CvCardProps) {
   const Link = linkComponent ?? 'a';
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
   return (
-    <Card variant="feature" sx={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <Card
+      variant="feature"
+      sx={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%' }}
+    >
       <Box
         component={Link}
         href={href}
         aria-label={`Open ${title}`}
-        sx={{ display: 'grid', justifyItems: 'center', height: 280, pt: 2, overflow: 'hidden', bgcolor: '#e9edf7', textDecoration: 'none' }}
+        sx={{
+          display: 'grid',
+          justifyItems: 'center',
+          height: 280,
+          pt: 2,
+          overflow: 'hidden',
+          bgcolor: '#e9edf7',
+          textDecoration: 'none',
+        }}
       >
-        <Box sx={{ zoom: THUMB_ZOOM, width: PAPER_W, height: PAPER_H, boxShadow: '0 12px 28px -12px rgba(15,23,48,.5)', pointerEvents: 'none' }} aria-hidden>
+        <Box
+          sx={{
+            zoom: THUMB_ZOOM,
+            width: PAPER_W,
+            height: PAPER_H,
+            boxShadow: '0 12px 28px -12px rgba(15,23,48,.5)',
+            pointerEvents: 'none',
+          }}
+          aria-hidden
+        >
           <CvDocument data={data} templateId={templateId} />
         </Box>
       </Box>
@@ -68,7 +97,11 @@ export function CvCard({ title, meta, templateId, data, href, onDownload, menuAc
             <Download size={18} />
           </IconButton>
         </Tooltip>
-        <IconButton aria-label={`More actions for ${title}`} aria-haspopup="menu" onClick={(e) => setAnchor(e.currentTarget)}>
+        <IconButton
+          aria-label={`More actions for ${title}`}
+          aria-haspopup="menu"
+          onClick={(e) => setAnchor(e.currentTarget)}
+        >
           <MoreVertical size={18} />
         </IconButton>
         <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>

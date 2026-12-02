@@ -8,13 +8,12 @@ services:
     plan: free
     healthCheckPath: /api/health
     buildCommand: >-
-      corepack enable &&
-      pnpm install --frozen-lockfile --prod=false &&
-      pnpm --filter @cvforge/api run build
+      corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @cvforge/api
+      run build
     startCommand: pnpm --filter @cvforge/api run start:prod
     envVars:
       - key: NODE_VERSION
-        value: "22"
+        value: '22'
       - key: DATABASE_URL # Neon POOLED connection string (host contains -pooler)
         sync: false
       - key: DIRECT_URL # Neon DIRECT connection string (no -pooler); used for migrations
@@ -32,7 +31,7 @@ services:
       - key: SMTP_PORT
         value: 587
       - key: SMTP_SECURE
-        value: "false"
+        value: 'false'
       - key: SMTP_USER
         sync: false
       - key: SMTP_PASS # Gmail users: use an app password

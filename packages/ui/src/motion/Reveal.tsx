@@ -17,7 +17,14 @@ export function Reveal({
   ...rest
 }: SxOnly & { children: ReactNode; variants?: Variants; delay?: number }) {
   return (
-    <MotionBox {...rest} variants={variants} custom={delay} initial="hidden" whileInView="visible" viewport={VIEWPORT}>
+    <MotionBox
+      {...rest}
+      variants={variants}
+      custom={delay}
+      initial="hidden"
+      whileInView="visible"
+      viewport={VIEWPORT}
+    >
       {children}
     </MotionBox>
   );

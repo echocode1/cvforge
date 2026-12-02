@@ -11,7 +11,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,yml}\"",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,yml,yaml,css,scss,html}\"",
     "db:generate": "pnpm --filter @cvforge/api prisma generate",
     "db:migrate": "pnpm --filter @cvforge/api prisma migrate dev",
     "db:studio": "pnpm --filter @cvforge/api prisma studio",

@@ -8,7 +8,11 @@ export function useCvs() {
 }
 
 export function useCv(id: string) {
-  return useQuery({ queryKey: queryKeys.cvs.detail(id), queryFn: () => cvsService.get(id), enabled: !!id });
+  return useQuery({
+    queryKey: queryKeys.cvs.detail(id),
+    queryFn: () => cvsService.get(id),
+    enabled: !!id,
+  });
 }
 
 export function useCreateCv() {
@@ -43,7 +47,8 @@ export function useDeleteCv() {
 export function useUpdateCvById() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateCvInput }) => cvsService.update(id, input),
+    mutationFn: ({ id, input }: { id: string; input: UpdateCvInput }) =>
+      cvsService.update(id, input),
     onSuccess: (cv) => {
       qc.setQueryData(queryKeys.cvs.detail(cv.id), cv);
       void qc.invalidateQueries({ queryKey: queryKeys.cvs.all });

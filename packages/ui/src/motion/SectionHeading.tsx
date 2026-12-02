@@ -14,9 +14,21 @@ export interface SectionHeadingProps {
 }
 
 /** Title drops in, subtitle rises to meet it. */
-export function SectionHeading({ title, subtitle, align = 'center', inverted = false }: SectionHeadingProps) {
+export function SectionHeading({
+  title,
+  subtitle,
+  align = 'center',
+  inverted = false,
+}: SectionHeadingProps) {
   return (
-    <Box sx={{ textAlign: align, maxWidth: 680, mx: align === 'center' ? 'auto' : 0, mb: { xs: 3.5, md: 5 } }}>
+    <Box
+      sx={{
+        textAlign: align,
+        maxWidth: 680,
+        mx: align === 'center' ? 'auto' : 0,
+        mb: { xs: 3.5, md: 5 },
+      }}
+    >
       <Reveal variants={titleDown}>
         <Typography variant="h2" component="h2" sx={{ color: inverted ? '#fff' : 'text.primary' }}>
           {title}
@@ -24,7 +36,10 @@ export function SectionHeading({ title, subtitle, align = 'center', inverted = f
       </Reveal>
       {subtitle && (
         <Reveal variants={fadeUp} delay={0.12}>
-          <Typography variant="subtitle1" sx={{ mt: 1.5, color: inverted ? 'rgba(255,255,255,.75)' : 'text.secondary' }}>
+          <Typography
+            variant="subtitle1"
+            sx={{ mt: 1.5, color: inverted ? 'rgba(255,255,255,.75)' : 'text.secondary' }}
+          >
             {subtitle}
           </Typography>
         </Reveal>

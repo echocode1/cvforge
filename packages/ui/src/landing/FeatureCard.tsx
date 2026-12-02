@@ -18,7 +18,9 @@ export interface FeatureCardProps {
 export function FeatureCard({ icon, title, text, badge }: FeatureCardProps) {
   return (
     <Card variant="feature" sx={{ p: 2.5, height: '100%' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.75 }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.75 }}
+      >
         <Box
           sx={{
             width: 42,
@@ -32,7 +34,13 @@ export function FeatureCard({ icon, title, text, badge }: FeatureCardProps) {
         >
           {icon}
         </Box>
-        {badge && <Chip label={badge} size="small" sx={{ bgcolor: alpha(brand.marigold, 0.22), color: '#7a5600', height: 24 }} />}
+        {badge && (
+          <Chip
+            label={badge}
+            size="small"
+            sx={{ bgcolor: alpha(brand.marigold, 0.22), color: '#7a5600', height: 24 }}
+          />
+        )}
       </Box>
       <Typography variant="h5" component="h3" sx={{ mb: 0.75 }}>
         {title}
