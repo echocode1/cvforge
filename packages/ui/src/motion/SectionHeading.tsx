@@ -11,6 +11,8 @@ export interface SectionHeadingProps {
   align?: 'left' | 'center';
   /** Use on dark (ink) sections. */
   inverted?: boolean;
+  /** Keep the title visible without a scroll-triggered animation. */
+  animateTitle?: boolean;
 }
 
 /** Title drops in, subtitle rises to meet it. */
@@ -19,6 +21,7 @@ export function SectionHeading({
   subtitle,
   align = 'center',
   inverted = false,
+  animateTitle = true,
 }: SectionHeadingProps) {
   return (
     <Box
@@ -29,11 +32,21 @@ export function SectionHeading({
         mb: { xs: 3.5, md: 5 },
       }}
     >
-      <Reveal variants={titleDown}>
+      {animateTitle ? (
+        <Reveal variants={titleDown}>
+          <Typography
+            variant="h2"
+            component="h2"
+            sx={{ color: inverted ? '#fff' : 'text.primary' }}
+          >
+            {title}
+          </Typography>
+        </Reveal>
+      ) : (
         <Typography variant="h2" component="h2" sx={{ color: inverted ? '#fff' : 'text.primary' }}>
           {title}
         </Typography>
-      </Reveal>
+      )}
       {subtitle && (
         <Reveal variants={fadeUp} delay={0.12}>
           <Typography

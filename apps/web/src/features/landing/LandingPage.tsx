@@ -198,6 +198,7 @@ export function LandingPage() {
           <SectionHeading
             title="From blank page to PDF in three steps"
             subtitle="No design skills needed. You write, we handle the layout."
+            animateTitle={false}
           />
           <RevealGroup
             stagger={0.14}
