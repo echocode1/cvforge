@@ -83,7 +83,6 @@ cvforge/
 │        ├─ cvs/                CV CRUD, validated against the shared CV shape
 │        ├─ imports/            PDF/DOCX upload and text extraction
 │        ├─ mail/               email sending (Nodemailer / SMTP) and templates
-│        ├─ health/             GET /api/health (keep-alive target)
 │        ├─ common/             response wrapper and error filter
 │        ├─ config/             environment validation
 │        └─ prisma/             PrismaService and module
@@ -178,7 +177,6 @@ Base URL: `/api`. Interactive docs (Swagger UI) are served at `/docs`. Protected
 
 | Method | Path                    | Auth | Description                                          |
 | ------ | ----------------------- | ---- | ---------------------------------------------------- |
-| GET    | `/health`               | no   | Liveness check                                       |
 | POST   | `/auth/signup`          | no   | Create an account; returns a token and the user      |
 | POST   | `/auth/login`           | no   | Sign in; returns a token and the user                |
 | POST   | `/auth/forgot-password` | no   | Email a reset link. Always answers `{ sent: true }`  |
@@ -335,7 +333,7 @@ you can see what happened without opening your email provider.
 | `535 Invalid login` / `EAUTH`                                                          | `SMTP_USER` or `SMTP_PASS` is wrong. For Brevo, use the SMTP login and an **SMTP key**, not an API key.                                                            |
 | `500` on `/auth/forgot-password`, Prisma `P2021` in the log                            | The migration was not applied. Fix the Start Command (see [Deployment](#deployment)) or run `pnpm db:deploy`.                                                      |
 | Brevo's Transactional logs are empty                                                   | The email never reached Brevo. The API log tells you why: no account, cooldown, or a connection failure.                                                           |
-| First request after idle takes about 50 seconds                                        | Render's free instance was asleep. See the keep-alive note under Known limitations.                                                                                |
+| First request after idle takes about 50 seconds                                        | Render's free instance was asleep. See the note under Known limitations.                                                                                           |
 
 ## Scripts
 
@@ -414,8 +412,8 @@ folder.
 
 - A JWT stays valid until it expires (7 days by default), even after a password change, reset or
   account deletion. A token version or a per-request user check would fix this.
-- Render's free plan sleeps when idle. A keep-alive ping to `GET /api/health` every 5 minutes avoids
-  cold starts.
+- Render's free plan sleeps when idle, so the first request after a period of inactivity may be
+  slower while the service starts.
 - Multi-page CVs print with a zero page margin, so the second page sits flush to the paper edge.
 - Email on Render's free plan depends on port 2525 being open and on a free SMTP relay. A sender on
   a free-mail domain (such as `@gmail.com`) is rewritten by Brevo and may go to spam; authenticating

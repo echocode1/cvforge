@@ -6,7 +6,6 @@ services:
     runtime: node
     region: frankfurt
     plan: free
-    healthCheckPath: /api/health
     buildCommand: >-
       corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @cvforge/api
       run build
