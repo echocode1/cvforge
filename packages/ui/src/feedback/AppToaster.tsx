@@ -11,7 +11,7 @@ export function AppToaster() {
     <Toaster
       richColors
       closeButton
-      position="bottom-right"
+      position="top-right"
       duration={4500}
       toastOptions={{ style: { fontFamily: 'inherit', fontSize: '0.9rem' } }}
     />

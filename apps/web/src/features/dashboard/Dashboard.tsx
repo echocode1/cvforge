@@ -84,18 +84,6 @@ export function Dashboard() {
         </Box>
       )}
 
-      {error && !cvs && (
-        <EmptyState
-          title="Your CVs did not load"
-          text="Check your connection, then try again."
-          actions={
-            <Button variant="contained" onClick={() => void refetch()}>
-              Try again
-            </Button>
-          }
-        />
-      )}
-
       {cvs && cvs.length === 0 && (
         <EmptyState
           title="Create your first CV"
